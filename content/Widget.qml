@@ -1,68 +1,52 @@
 pragma ComponentBehavior: Bound
-import QtQuick
-import Ryoku.PluginKit.Singletons
 
-// content/Widget.qml is the one view every host mounts (on the bar, this is the
-// glyph). It reads live state from the service through pluginApi.mainInstance.
-// The sidebar host sets open, reveal, tabActive, width, s and pluginApi; other
-// hosts set active, density and widthBudget as well. Read host values, never
-// assign them.
+import QtQuick
+
+// Both hosts mount this single view. The bar gets Glyph.qml at "glyph"; the
+// desktop tile gets Card.qml at "compact". Both share pluginApi.mainInstance.
 Item {
     id: root
 
+    // Host-set; read only, never assign.
     property var pluginApi
     property var screen
     property bool active: false
     property string density: "glyph"
     property real s: 1
-    property real widthBudget: 0
+    property real widthBudget: 220
     property bool open: false
     property real reveal: 0
     property bool tabActive: false
     signal requestClose()
 
-    readonly property var service: pluginApi ? pluginApi.mainInstance : null
-    readonly property int count: service ? service.count : 0
+    readonly property bool isGlyph: density === "glyph"
+    readonly property var view: isGlyph ? glyphLoader.item : cardLoader.item
 
-    implicitWidth: row.implicitWidth
-    implicitHeight: Math.max(row.implicitHeight, 18 * root.s)
+    implicitWidth: view ? view.implicitWidth : 20 * root.s
+    implicitHeight: view ? view.implicitHeight : 20 * root.s
 
-    Row {
-        id: row
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 6 * root.s
-
-        // The plugin's mark. Tint it with the themed accent so it follows the
-        // active palette (Theme resolves colour from the system scheme).
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: "\u25C6"
-            color: (root.active || root.open) ? Theme.accent : Theme.dim
-            font.family: Theme.mono
-            font.pixelSize: 13 * root.s
-        }
-
-        // The label beside the mark, elided to the width the host allows.
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.count
-            color: Theme.bright
-            font.family: Theme.font
-            font.pixelSize: 13 * root.s
-            elide: Text.ElideRight
-            width: root.widthBudget > 0 ? Math.min(implicitWidth, root.widthBudget) : implicitWidth
+    Loader {
+        id: glyphLoader
+        active: root.isGlyph
+        sourceComponent: Glyph {
+            pluginApi: root.pluginApi
+            active: root.active
+            open: root.open
+            density: root.density
+            s: root.s
+            widthBudget: root.widthBudget
         }
     }
 
-    MouseArea {
-        anchors.fill: parent
-        onClicked: {
-            if (!root.pluginApi)
-                return;
-            if (root.open)
-                root.requestClose();
-            else if (root.pluginApi.togglePanel)
-                root.pluginApi.togglePanel();
+    Loader {
+        id: cardLoader
+        active: !root.isGlyph
+        sourceComponent: Card {
+            pluginApi: root.pluginApi
+            active: root.active
+            density: root.density
+            s: root.s
+            widthBudget: root.widthBudget
         }
     }
 }
