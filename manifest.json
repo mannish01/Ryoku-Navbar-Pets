@@ -1,0 +1,45 @@
+{
+  "id": "ryoku-navbar-pets",
+  "name": "Navbar Pets",
+  "version": "0.1.0",
+  "author": "Manish \u003c159711477+mannish01@users.noreply.github.com\u003e",
+  "description": "Navbar Pets is a Ryoku shell plugin.",
+  "license": "MIT",
+  "official": false,
+  "hosts": [
+    "topbarGlyph"
+  ],
+  "entryPoints": {
+    "main": "service/Main.qml",
+    "content": "content/Widget.qml",
+    "panel": "content/Panel.qml"
+  },
+  "panel": {
+    "width": 320
+  },
+  "files": [],
+  "capabilities": {
+    "densities": [
+      "glyph",
+      "compact"
+    ]
+  },
+  "defaults": {
+    "host": "topbarGlyph",
+    "label": "Navbar Pets"
+  },
+  "dependencies": {
+    "commands": []
+  },
+  "metadata": {
+    "settings": [
+      {
+        "key": "showCount",
+        "type": "toggle",
+        "label": "Show the tick count",
+        "group": "Navbar Pets",
+        "default": true
+      }
+    ]
+  }
+}
